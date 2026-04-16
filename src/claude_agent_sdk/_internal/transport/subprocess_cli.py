@@ -1,4 +1,4 @@
-"""Subprocess transport implementation using Hare Code CLI."""
+"""Subprocess transport implementation using Hare Code SDK Python runner."""
 
 import json
 import logging
@@ -30,7 +30,7 @@ MINIMUM_CLAUDE_CODE_VERSION = "1.0.0"
 
 
 class SubprocessCLITransport(Transport):
-    """Subprocess transport using Hare Code CLI."""
+    """Subprocess transport using Hare Code SDK Python runner."""
 
     def __init__(
         self,
@@ -61,24 +61,24 @@ class SubprocessCLITransport(Transport):
         self._write_lock: anyio.Lock = anyio.Lock()
 
     def _find_cli(self) -> str:
-        """Find Hare Code CLI binary."""
-        # First, check for bundled CLI
+        """Find Hare Code SDK Python runner binary."""
+        # First, check for bundled SDK runner
         bundled_cli = self._find_bundled_cli()
         if bundled_cli:
             return bundled_cli
 
         # Fall back to system-wide search
-        if cli := shutil.which("hare-code"):
+        if cli := shutil.which("hare-sdk-python"):
             return cli
 
         locations = [
-            Path.home() / ".npm-global/bin/hare-code",
-            Path("/usr/local/bin/hare-code"),
-            Path.home() / ".local/bin/hare-code",
-            Path.home() / "node_modules/.bin/hare-code",
-            Path.home() / ".yarn/bin/hare-code",
-            Path.home() / "AppData" / "Roaming" / "npm" / "hare-code.cmd",
-            Path.home() / "AppData" / "Roaming" / "npm" / "hare-code.exe",
+            Path.home() / ".npm-global/bin/hare-sdk-python",
+            Path("/usr/local/bin/hare-sdk-python"),
+            Path.home() / ".local/bin/hare-sdk-python",
+            Path.home() / "node_modules/.bin/hare-sdk-python",
+            Path.home() / ".yarn/bin/hare-sdk-python",
+            Path.home() / "AppData" / "Roaming" / "npm" / "hare-sdk-python.cmd",
+            Path.home() / "AppData" / "Roaming" / "npm" / "hare-sdk-python.exe",
         ]
 
         for path in locations:
@@ -86,25 +86,29 @@ class SubprocessCLITransport(Transport):
                 return str(path)
 
         raise CLINotFoundError(
-            "Hare Code not found. Install with:\n"
-            "  Download the matching binary from https://github.com/go-hare/hare-code/releases\n"
+            "Hare Code SDK Python runner not found. Install with:\n"
+            "  Download the matching hare-sdk-python binary from https://github.com/go-hare/hare-code/releases\n"
             "\nIf already installed locally, try:\n"
             '  export PATH="$HOME/node_modules/.bin:$PATH"\n'
             "\nOr provide the path via ClaudeAgentOptions:\n"
-            "  ClaudeAgentOptions(cli_path='/path/to/hare-code')"
+            "  ClaudeAgentOptions(cli_path='/path/to/hare-sdk-python')"
         )
 
     def _find_bundled_cli(self) -> str | None:
-        """Find bundled CLI binary if it exists."""
-        # Determine the CLI binary name based on platform
-        cli_name = "hare-code.exe" if platform.system() == "Windows" else "hare-code"
+        """Find bundled SDK runner binary if it exists."""
+        # Determine the binary name based on platform
+        cli_name = (
+            "hare-sdk-python.exe"
+            if platform.system() == "Windows"
+            else "hare-sdk-python"
+        )
 
-        # Get the path to the bundled CLI
+        # Get the path to the bundled SDK runner
         # The _bundled directory is in the same package as this module
         bundled_path = Path(__file__).parent.parent.parent / "_bundled" / cli_name
 
         if bundled_path.exists() and bundled_path.is_file():
-            logger.info(f"Using bundled Hare Code CLI: {bundled_path}")
+            logger.info(f"Using bundled Hare Code SDK Python runner: {bundled_path}")
             return str(bundled_path)
 
         return None

@@ -30,7 +30,7 @@ jobs:
         run: pip install build twine wheel
         shell: bash
 
-      - name: Build wheel with bundled CLI
+      - name: Build wheel with bundled SDK runner
         run: python scripts/build_wheel.py --version "${{ inputs.version }}" --skip-sdist --clean
         shell: bash
 

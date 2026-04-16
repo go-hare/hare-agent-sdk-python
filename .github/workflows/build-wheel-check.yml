@@ -40,7 +40,7 @@ jobs:
         run: pip install build twine wheel
         shell: bash
 
-      - name: Build wheel with bundled CLI
+      - name: Build wheel with bundled SDK runner
         run: python scripts/build_wheel.py --skip-sdist --clean
         shell: bash
 
@@ -56,7 +56,7 @@ jobs:
             exit 1
           fi
 
-      - name: Verify wheel contains bundled CLI binary
+      - name: Verify wheel contains bundled SDK runner binary
         shell: bash
         run: |
           set -euo pipefail
@@ -64,24 +64,24 @@ jobs:
           python -m zipfile -l "$wheel" > wheel_contents.txt
           cat wheel_contents.txt
           if [[ "${{ runner.os }}" == "Windows" ]]; then
-            grep -q "_bundled/hare-code.exe" wheel_contents.txt || {
-              echo "::error::Bundled CLI (hare-code.exe) not found in wheel"
+            grep -q "_bundled/hare-sdk-python.exe" wheel_contents.txt || {
+              echo "::error::Bundled SDK runner (hare-sdk-python.exe) not found in wheel"
               exit 1
             }
           else
-            grep -q "_bundled/hare-code" wheel_contents.txt || {
-              echo "::error::Bundled CLI (hare-code) not found in wheel"
+            grep -q "_bundled/hare-sdk-python" wheel_contents.txt || {
+              echo "::error::Bundled SDK runner (hare-sdk-python) not found in wheel"
               exit 1
             }
           fi
-          echo "Bundled CLI found in wheel ✓"
+          echo "Bundled SDK runner found in wheel ✓"
 
       - name: Smoke-test install and import
         shell: bash
         run: |
           pip install dist/*.whl
           python -c "import claude_agent_sdk; print('import ok')"
-          python -c "import claude_agent_sdk, pathlib, platform; cli_name = 'hare-code.exe' if platform.system() == 'Windows' else 'hare-code'; p = pathlib.Path(claude_agent_sdk.__file__).parent / '_bundled' / cli_name; assert p.exists() and p.is_file(), f'bundled CLI missing after install: {p}'; print('bundled CLI at', p)"
+          python -c "import claude_agent_sdk, pathlib, platform; cli_name = 'hare-sdk-python.exe' if platform.system() == 'Windows' else 'hare-sdk-python'; p = pathlib.Path(claude_agent_sdk.__file__).parent / '_bundled' / cli_name; assert p.exists() and p.is_file(), f'bundled SDK runner missing after install: {p}'; print('bundled SDK runner at', p)"
 
       - uses: actions/upload-artifact@v4
         with:

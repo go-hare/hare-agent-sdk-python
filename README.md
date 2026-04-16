@@ -12,10 +12,10 @@ pip install claude-agent-sdk
 
 - Python 3.10+
 
-**Note:** The Hare Code CLI is automatically bundled with the package - no separate installation required! The SDK will use the bundled CLI by default. If you prefer to use a system-wide installation or a specific version, you can:
+**Note:** A Hare Code SDK Python runner is automatically bundled with the package - no separate installation required! The SDK will use the bundled runner by default. If you prefer to use a system-wide installation or a specific version, you can:
 
-- Install Hare Code separately from GitHub Release
-- Specify a custom path: `ClaudeAgentOptions(cli_path="/path/to/hare-code")`
+- Install the matching `hare-sdk-python` binary separately from GitHub Release
+- Specify a custom path: `ClaudeAgentOptions(cli_path="/path/to/hare-sdk-python")`
 
 ## Quick Start
 
@@ -299,31 +299,31 @@ This installs a pre-push hook that runs lint checks before pushing, matching the
 
 ### Building Wheels Locally
 
-To build wheels with the bundled Claude Code CLI:
+To build wheels with the bundled Hare Code SDK Python runner:
 
 ```bash
 # Install build dependencies
 pip install build twine
 
-# Build wheel with bundled CLI
+# Build wheel with bundled SDK runner
 python scripts/build_wheel.py
 
 # Build with specific version
 python scripts/build_wheel.py --version 0.1.4
 
-# Build with specific CLI version
+# Build with specific SDK runner version
 python scripts/build_wheel.py --cli-version 2.0.0
 
-# Clean bundled CLI after building
+# Clean bundled SDK runner after building
 python scripts/build_wheel.py --clean
 
-# Skip CLI download (use existing)
+# Skip runner download (use existing)
 python scripts/build_wheel.py --skip-download
 ```
 
 The build script:
 
-1. Downloads Claude Code CLI for your platform
+1. Downloads Hare Code SDK Python runner for your platform
 2. Bundles it in the wheel
 3. Builds both wheel and source distribution
 4. Checks the package with twine
@@ -336,23 +336,23 @@ The package is published to PyPI via the GitHub Actions workflow in `.github/wor
 
 1. **Trigger the workflow** manually from the Actions tab with two inputs:
    - `version`: The package version to publish (e.g., `0.1.5`)
-   - `claude_code_version`: The Claude Code CLI version to bundle (e.g., `2.0.0` or `latest`)
+   - `claude_code_version`: The Hare Code SDK Python runner version to bundle (e.g., `1.0.0` or `latest`)
 
 2. **The workflow will**:
    - Build platform-specific wheels for macOS, Linux, and Windows
-   - Bundle the specified Claude Code CLI version in each wheel
+   - Bundle the specified Hare Code SDK Python runner version in each wheel
    - Build a source distribution
    - Publish all artifacts to PyPI
    - Create a release branch with version updates
    - Open a PR to main with:
      - Updated `pyproject.toml` version
      - Updated `src/claude_agent_sdk/_version.py`
-     - Updated `src/claude_agent_sdk/_cli_version.py` with bundled CLI version
+     - Updated `src/claude_agent_sdk/_cli_version.py` with bundled SDK runner version
      - Auto-generated `CHANGELOG.md` entry
 
 3. **Review and merge** the release PR to update main with the new version information
 
-The workflow tracks both the package version and the bundled CLI version separately, allowing you to release a new package version with an updated CLI without code changes.
+The workflow tracks both the package version and the bundled SDK runner version separately, allowing you to release a new package version with an updated runner without code changes.
 
 ## License and terms
 

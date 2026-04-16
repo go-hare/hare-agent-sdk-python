@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Update Claude Code CLI version in _cli_version.py."""
+"""Update bundled Hare Code SDK Python runner version in _cli_version.py."""
 
 import re
 import sys
@@ -7,7 +7,7 @@ from pathlib import Path
 
 
 def update_cli_version(new_version: str) -> None:
-    """Update CLI version in _cli_version.py."""
+    """Update bundled SDK runner version in _cli_version.py."""
     # Update _cli_version.py
     version_path = Path("src/claude_agent_sdk/_cli_version.py")
     content = version_path.read_text()

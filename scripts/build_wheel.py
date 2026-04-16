@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""Build wheel with bundled Hare Code CLI.
+"""Build wheel with bundled Hare Code SDK Python runner.
 
 This script handles the complete wheel building process:
 1. Optionally updates version
-2. Downloads Hare Code CLI
+2. Downloads Hare Code SDK Python runner
 3. Builds the wheel
-4. Optionally cleans up the bundled CLI
+4. Optionally cleans up the bundled SDK runner
 
 Usage:
     python scripts/build_wheel.py                    # Build with current version
     python scripts/build_wheel.py --version 0.1.4    # Build with specific version
-    python scripts/build_wheel.py --clean            # Clean bundled CLI after build
-    python scripts/build_wheel.py --skip-download    # Skip CLI download (use existing)
+    python scripts/build_wheel.py --clean            # Clean bundled SDK runner after build
+    python scripts/build_wheel.py --skip-download    # Skip runner download (use existing)
 """
 
 import argparse
@@ -70,7 +70,7 @@ def update_version(version: str) -> None:
 
 
 def get_bundled_cli_version() -> str:
-    """Get the CLI version that should be bundled from _cli_version.py."""
+    """Get the SDK runner version that should be bundled from _cli_version.py."""
     version_file = Path("src/claude_agent_sdk/_cli_version.py")
     if not version_file.exists():
         return "latest"
@@ -83,7 +83,7 @@ def get_bundled_cli_version() -> str:
 
 
 def download_cli(cli_version: str | None = None) -> None:
-    """Download Hare Code CLI."""
+    """Download Hare Code SDK Python runner."""
     # Use provided version, or fall back to version from _cli_version.py
     if cli_version is None:
         cli_version = get_bundled_cli_version()
@@ -96,7 +96,7 @@ def download_cli(cli_version: str | None = None) -> None:
 
     run_command(
         [sys.executable, str(download_script)],
-        f"Downloading Hare Code CLI ({cli_version})",
+        f"Downloading Hare Code SDK Python runner ({cli_version})",
     )
 
 
@@ -203,9 +203,9 @@ def build_wheel() -> None:
         "Building wheel",
     )
 
-    # Check if we have a bundled CLI - if so, retag the wheel as platform-specific
-    bundled_cli = Path("src/claude_agent_sdk/_bundled/hare-code")
-    bundled_cli_exe = Path("src/claude_agent_sdk/_bundled/hare-code.exe")
+    # Check if we have a bundled SDK runner - if so, retag the wheel as platform-specific
+    bundled_cli = Path("src/claude_agent_sdk/_bundled/hare-sdk-python")
+    bundled_cli_exe = Path("src/claude_agent_sdk/_bundled/hare-sdk-python.exe")
 
     if bundled_cli.exists() or bundled_cli_exe.exists():
         # Find the built wheel
@@ -223,7 +223,7 @@ def build_wheel() -> None:
         else:
             print("Warning: No wheel found to retag")
     else:
-        print("\nNo bundled CLI found - wheel will be platform-independent")
+        print("\nNo bundled SDK runner found - wheel will be platform-independent")
 
 
 def build_sdist() -> None:
@@ -268,20 +268,20 @@ def check_package() -> None:
 
 
 def clean_bundled_cli() -> None:
-    """Clean bundled CLI."""
+    """Clean bundled SDK runner."""
     bundled_dir = Path("src/claude_agent_sdk/_bundled")
-    cli_files = list(bundled_dir.glob("hare-code*"))
+    cli_files = list(bundled_dir.glob("hare-sdk-python*"))
 
     if cli_files:
         print(f"\n{'=' * 60}")
-        print("Cleaning bundled CLI")
+        print("Cleaning bundled SDK runner")
         print(f"{'=' * 60}")
         for cli_file in cli_files:
             if cli_file.name != ".gitignore":
                 cli_file.unlink()
                 print(f"Removed {cli_file}")
     else:
-        print("\nNo bundled CLI to clean")
+        print("\nNo bundled SDK runner to clean")
 
 
 def list_artifacts() -> None:
@@ -310,7 +310,7 @@ def list_artifacts() -> None:
 def main() -> None:
     """Main entry point."""
     parser = argparse.ArgumentParser(
-        description="Build wheel with bundled Claude Code CLI"
+        description="Build wheel with bundled Hare Code SDK Python runner"
     )
     parser.add_argument(
         "--version",
@@ -319,12 +319,12 @@ def main() -> None:
     parser.add_argument(
         "--cli-version",
         default=None,
-        help="Claude Code CLI version to download (default: read from _cli_version.py)",
+        help="Hare Code SDK Python runner version to download (default: read from _cli_version.py)",
     )
     parser.add_argument(
         "--skip-download",
         action="store_true",
-        help="Skip downloading CLI (use existing bundled CLI)",
+        help="Skip downloading runner (use existing bundled SDK runner)",
     )
     parser.add_argument(
         "--skip-sdist",
@@ -334,7 +334,7 @@ def main() -> None:
     parser.add_argument(
         "--clean",
         action="store_true",
-        help="Clean bundled CLI after building",
+        help="Clean bundled SDK runner after building",
     )
     parser.add_argument(
         "--clean-dist",
@@ -356,11 +356,11 @@ def main() -> None:
     if args.version:
         update_version(args.version)
 
-    # Download CLI unless skipped
+    # Download SDK runner unless skipped
     if not args.skip_download:
         download_cli(args.cli_version)
     else:
-        print("\nSkipping CLI download (using existing)")
+        print("\nSkipping SDK runner download (using existing)")
 
     # Build wheel
     build_wheel()
@@ -372,7 +372,7 @@ def main() -> None:
     # Check package
     check_package()
 
-    # Clean bundled CLI if requested
+    # Clean bundled SDK runner if requested
     if args.clean:
         clean_bundled_cli()
 

@@ -1,6 +1,6 @@
 # Releasing
 
-There are two ways to release the SDK: **automatic** (triggered by a CLI version bump) and **manual** (triggered via GitHub Actions UI).
+There are two ways to release the SDK: **automatic** (triggered by a bundled SDK runner version bump) and **manual** (triggered via GitHub Actions UI).
 
 Both flows call the same reusable `build-and-publish.yml` workflow, which builds platform-specific wheels on 5 OS targets, publishes to PyPI, updates version files, generates a changelog entry using Claude, pushes to `main`, and creates a git tag + GitHub Release.
 
@@ -14,24 +14,24 @@ Both flows call the same reusable `build-and-publish.yml` workflow, which builds
 | `macos-15-intel` | `macosx_11_0_x86_64` |
 | `windows-latest` | `win_amd64` |
 
-PRs that touch the build scripts, `pyproject.toml`, or the publish workflow trigger `build-wheel-check.yml`, which dry-runs the full build matrix and verifies each wheel contains the bundled CLI before merge.
+PRs that touch the build scripts, `pyproject.toml`, or the publish workflow trigger `build-wheel-check.yml`, which dry-runs the full build matrix and verifies each wheel contains the bundled SDK runner before merge.
 
 ## Versioning
 
 The project tracks two separate version numbers:
 
 - **SDK version** — in `pyproject.toml` and `src/claude_agent_sdk/_version.py`
-- **Bundled CLI version** — in `src/claude_agent_sdk/_cli_version.py`
+- **Bundled SDK runner version** — in `src/claude_agent_sdk/_cli_version.py`
 
 Both follow semver (`MAJOR.MINOR.PATCH`). Git tags use the format `vX.Y.Z`.
 
-## Automatic Release (CLI Version Bump)
+## Automatic Release (Bundled SDK Runner Version Bump)
 
-This is the most common release path. Every CLI version bump automatically produces a new SDK patch release.
+This is the most common release path. Every bundled SDK runner version bump automatically produces a new SDK patch release.
 
 **Flow:**
 
-1. A commit with message `chore: bump bundled CLI version to X.Y.Z` is pushed to `main`, updating `_cli_version.py`.
+1. A commit with message `chore: bump bundled SDK runner version to X.Y.Z` is pushed to `main`, updating `_cli_version.py`.
 2. The `Test` workflow runs on that push.
 3. On successful completion, `auto-release.yml` fires via `workflow_run`.
 4. It verifies the trigger commit message and that `_cli_version.py` changed.
@@ -40,7 +40,7 @@ This is the most common release path. Every CLI version bump automatically produ
 
 **Typical commit log after an auto-release:**
 ```
-ccdf20a chore: bump bundled CLI version to 2.1.25
+ccdf20a chore: bump bundled SDK runner version to 1.0.1
 baf9bc3 chore: release v0.1.25
 ```
 
@@ -62,9 +62,9 @@ All release-related scripts live in `scripts/`:
 | Script | Purpose |
 |---|---|
 | `update_version.py` | Updates SDK version in `pyproject.toml` and `_version.py` |
-| `update_cli_version.py` | Updates CLI version in `_cli_version.py` |
-| `build_wheel.py` | Downloads the CLI binary, builds the wheel, retags with platform-specific tags |
-| `download_cli.py` | Downloads the Claude Code CLI binary for the current platform |
+| `update_cli_version.py` | Updates bundled SDK runner version in `_cli_version.py` |
+| `build_wheel.py` | Downloads the SDK runner binary, builds the wheel, retags with platform-specific tags |
+| `download_cli.py` | Downloads the Hare Code SDK Python runner binary for the current platform |
 
 ## Required Secrets
 
